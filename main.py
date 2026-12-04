@@ -452,9 +452,7 @@ def calculate_result(
         else:
             third = float(value3)
 
-        # FIXED: Answer is now a float instead of an integer
-
-        answer: float = 0.0
+        answer = 0
         equation = ""
         units = ""
 
