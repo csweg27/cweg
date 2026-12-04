@@ -27,9 +27,10 @@ class Calculation:
 @dataclass
 class State:
     selected_category: str
-    user_inputs: list
+    selected_calculation: str
+    user_inputs: list[float]
     current_result: float
-    calculation_history: list
+    calculation_history: list[Calculation]
     error_message: str
     result_formula: str
     result_name: str
@@ -40,7 +41,7 @@ class State:
 # 2. PHYSICS FORMULAS
 # =====================================
 
-formulas = [
+formulas: list[Formula] = [
 
     Formula("Velocity", "Motion", "v = d / t",
             "Distance divided by time."),
@@ -81,7 +82,7 @@ formulas = [
 # 3. CALCULATION OPTIONS
 # =====================================
 
-category_calculations = {
+category_calculations: dict[str, list[str]] = {
 
     "Motion": [
         "Velocity",
@@ -112,7 +113,7 @@ category_calculations = {
 # 4. INPUT LABELS
 # =====================================
 
-def get_input_labels(calculation):
+def get_input_labels(calculation: str) -> list[str]:
 
     if calculation == "Velocity":
         return ["Distance (m)", "Time (s)", ""]
@@ -244,6 +245,7 @@ def index(state: State) -> Page:
 def motion_page(state: State) -> Page:
 
     state.selected_category = "Motion"
+    state.selected_calculation = "Velocity"
 
     return Page(state, [
 
@@ -275,6 +277,7 @@ def motion_page(state: State) -> Page:
 def forces_page(state: State) -> Page:
 
     state.selected_category = "Forces"
+    state.selected_calculation = "Newton's Second Law"
 
     return Page(state, [
 
@@ -306,6 +309,7 @@ def forces_page(state: State) -> Page:
 def energy_page(state: State) -> Page:
 
     state.selected_category = "Energy"
+    state.selected_calculation = "Kinetic Energy"
 
     return Page(state, [
 
@@ -339,6 +343,7 @@ def energy_page(state: State) -> Page:
 def momentum_page(state: State) -> Page:
 
     state.selected_category = "Momentum"
+    state.selected_calculation = "Momentum"
 
     return Page(state, [
 
@@ -361,34 +366,52 @@ def momentum_page(state: State) -> Page:
 
 
 # =====================================
-# 10. CALCULATOR PAGE
+# 10. UPDATE CALCULATION SELECTION
+# =====================================
+
+@route
+def update_calculation(
+    state: State,
+    calculation: str
+) -> Page:
+
+    available_calculations: list[str] = (
+        category_calculations[state.selected_category]
+    )
+
+    if calculation in available_calculations:
+        state.selected_calculation = calculation
+
+    return calculator_page(state)
+
+
+# =====================================
+# 11. CALCULATOR PAGE
 # =====================================
 
 @route
 def calculator_page(state: State) -> Page:
 
-    category = state.selected_category
+    category: str = state.selected_category
 
     if category not in category_calculations:
         category = "Motion"
+        state.selected_category = category
 
-    calculations = category_calculations[category]
+    calculations: list[str] = category_calculations[category]
 
-    calculation = calculations[0]
+    if state.selected_calculation not in calculations:
+        state.selected_calculation = calculations[0]
 
-    labels = get_input_labels(calculation)
+    calculation: str = state.selected_calculation
+
+    labels: list[str] = get_input_labels(calculation)
 
     return Page(state, [
 
         Header("Physics Calculator"),
 
-        "Choose your physics category:",
-
-        SelectBox(
-            "category",
-            ["Motion", "Forces", "Energy", "Momentum"],
-            category
-        ),
+        Header(category),
 
         "Choose the calculation:",
 
@@ -397,6 +420,8 @@ def calculator_page(state: State) -> Page:
             calculations,
             calculation
         ),
+
+        Button("Update Input Labels", update_calculation),
 
         Header("Enter Your Known Values"),
 
@@ -408,7 +433,7 @@ def calculator_page(state: State) -> Page:
 
         TextBox("value2"),
 
-        labels[2] + ":" if labels[2] != "" else "",
+        "Third value (leave blank if not needed):",
 
         TextBox("value3"),
 
@@ -423,13 +448,12 @@ def calculator_page(state: State) -> Page:
 
 
 # =====================================
-# 11. CALCULATION FUNCTION
+# 12. CALCULATION FUNCTION
 # =====================================
 
 @route
 def calculate_result(
     state: State,
-    category: str,
     calculation: str,
     value1: str,
     value2: str,
@@ -437,24 +461,26 @@ def calculate_result(
     save_history: bool
 ) -> Page:
 
-    state.selected_category = category
+    category: str = state.selected_category
 
     try:
 
         if value1.strip() == "" or value2.strip() == "":
             raise ValueError("Please enter your first two values.")
 
-        first = float(value1)
-        second = float(value2)
+        first: float = float(value1)
+        second: float = float(value2)
+
+        third: float | None
 
         if value3.strip() == "":
             third = None
         else:
             third = float(value3)
 
-        answer = 0
-        equation = ""
-        units = ""
+        answer: float = 0.0
+        equation: str = ""
+        units: str = ""
 
         # MOTION
 
@@ -584,7 +610,7 @@ def calculate_result(
 
         if save_history:
 
-            new_calculation = Calculation(
+            new_calculation: Calculation = Calculation(
                 calculation,
                 equation,
                 str(state.user_inputs),
@@ -602,7 +628,7 @@ def calculate_result(
 
 
 # =====================================
-# 12. RESULTS PAGE
+# 13. RESULTS PAGE
 # =====================================
 
 @route
@@ -651,13 +677,13 @@ def results_page(state: State) -> Page:
 
 
 # =====================================
-# 13. CALCULATION HISTORY
+# 14. CALCULATION HISTORY
 # =====================================
 
 @route
 def history_page(state: State) -> Page:
 
-    history_items = [
+    history_items: list = [
 
         Header("Calculation History"),
 
@@ -707,13 +733,13 @@ def history_page(state: State) -> Page:
 
 
 # =====================================
-# 14. FORMULA LIBRARY
+# 15. FORMULA LIBRARY
 # =====================================
 
 @route
 def formula_library(state: State) -> Page:
 
-    formula_items = [
+    formula_items: list = [
 
         Header("Physics Formula Library"),
 
@@ -746,7 +772,7 @@ def formula_library(state: State) -> Page:
 
 
 # =====================================
-# 15. ABOUT PAGE
+# 16. ABOUT PAGE
 # =====================================
 
 @route
@@ -765,11 +791,13 @@ def about_page(state: State) -> Page:
 
         "2. Select a calculation.",
 
-        "3. Enter the values you already know.",
+        "3. Click Update Input Labels.",
 
-        "4. Click Calculate Answer.",
+        "4. Enter the values you already know.",
 
-        "5. View your equation and answer.",
+        "5. Click Calculate Answer.",
+
+        "6. View your equation and answer.",
 
         "--------------------------------",
 
@@ -781,12 +809,14 @@ def about_page(state: State) -> Page:
 
 
 # =====================================
-# 16. START WEBSITE
+# 17. START WEBSITE
 # =====================================
 
 start_server(State(
 
     selected_category="Motion",
+
+    selected_calculation="Velocity",
 
     user_inputs=[],
 
