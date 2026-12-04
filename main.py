@@ -78,7 +78,120 @@ formulas = [
 
 
 # =====================================
-# 3. HOME PAGE
+# 3. CALCULATION OPTIONS
+# =====================================
+
+category_calculations = {
+
+    "Motion": [
+        "Velocity",
+        "Acceleration",
+        "Final Velocity"
+    ],
+
+    "Forces": [
+        "Newton's Second Law",
+        "Weight"
+    ],
+
+    "Energy": [
+        "Kinetic Energy",
+        "Potential Energy",
+        "Work",
+        "Power"
+    ],
+
+    "Momentum": [
+        "Momentum",
+        "Impulse"
+    ]
+}
+
+
+# =====================================
+# 4. INPUT LABELS
+# =====================================
+
+def get_input_labels(calculation):
+
+    if calculation == "Velocity":
+        return ["Distance (m)", "Time (s)", ""]
+
+    elif calculation == "Acceleration":
+        return [
+            "Initial Velocity (m/s)",
+            "Final Velocity (m/s)",
+            "Time (s)"
+        ]
+
+    elif calculation == "Final Velocity":
+        return [
+            "Initial Velocity (m/s)",
+            "Acceleration (m/s^2)",
+            "Time (s)"
+        ]
+
+    elif calculation == "Newton's Second Law":
+        return [
+            "Mass (kg)",
+            "Acceleration (m/s^2)",
+            ""
+        ]
+
+    elif calculation == "Weight":
+        return [
+            "Mass (kg)",
+            "Gravity (m/s^2)",
+            ""
+        ]
+
+    elif calculation == "Kinetic Energy":
+        return [
+            "Mass (kg)",
+            "Velocity (m/s)",
+            ""
+        ]
+
+    elif calculation == "Potential Energy":
+        return [
+            "Mass (kg)",
+            "Gravity (m/s^2)",
+            "Height (m)"
+        ]
+
+    elif calculation == "Work":
+        return [
+            "Force (N)",
+            "Displacement (m)",
+            ""
+        ]
+
+    elif calculation == "Power":
+        return [
+            "Work (J)",
+            "Time (s)",
+            ""
+        ]
+
+    elif calculation == "Momentum":
+        return [
+            "Mass (kg)",
+            "Velocity (m/s)",
+            ""
+        ]
+
+    elif calculation == "Impulse":
+        return [
+            "Force (N)",
+            "Time (s)",
+            ""
+        ]
+
+    return ["First Value", "Second Value", "Third Value"]
+
+
+# =====================================
+# 5. HOME PAGE
 # =====================================
 
 @route
@@ -124,7 +237,7 @@ def index(state: State) -> Page:
 
 
 # =====================================
-# 4. MOTION PAGE
+# 6. MOTION PAGE
 # =====================================
 
 @route
@@ -155,7 +268,7 @@ def motion_page(state: State) -> Page:
 
 
 # =====================================
-# 5. FORCES PAGE
+# 7. FORCES PAGE
 # =====================================
 
 @route
@@ -186,7 +299,7 @@ def forces_page(state: State) -> Page:
 
 
 # =====================================
-# 6. ENERGY PAGE
+# 8. ENERGY PAGE
 # =====================================
 
 @route
@@ -218,7 +331,9 @@ def energy_page(state: State) -> Page:
     ])
 
 
-# Momentum page
+# =====================================
+# 9. MOMENTUM PAGE
+# =====================================
 
 @route
 def momentum_page(state: State) -> Page:
@@ -245,10 +360,23 @@ def momentum_page(state: State) -> Page:
     ])
 
 
-# Calculator page
+# =====================================
+# 10. CALCULATOR PAGE
+# =====================================
 
 @route
 def calculator_page(state: State) -> Page:
+
+    category = state.selected_category
+
+    if category not in category_calculations:
+        category = "Motion"
+
+    calculations = category_calculations[category]
+
+    calculation = calculations[0]
+
+    labels = get_input_labels(calculation)
 
     return Page(state, [
 
@@ -259,40 +387,28 @@ def calculator_page(state: State) -> Page:
         SelectBox(
             "category",
             ["Motion", "Forces", "Energy", "Momentum"],
-            state.selected_category
+            category
         ),
 
         "Choose the calculation:",
 
         SelectBox(
             "calculation",
-            [
-                "Velocity",
-                "Acceleration",
-                "Final Velocity",
-                "Newton's Second Law",
-                "Weight",
-                "Kinetic Energy",
-                "Potential Energy",
-                "Work",
-                "Power",
-                "Momentum",
-                "Impulse"
-            ],
-            "Velocity"
+            calculations,
+            calculation
         ),
 
         Header("Enter Your Known Values"),
 
-        "First value:",
+        labels[0] + ":",
 
         TextBox("value1"),
 
-        "Second value:",
+        labels[1] + ":",
 
         TextBox("value2"),
 
-        "Third value (if needed):",
+        labels[2] + ":" if labels[2] != "" else "",
 
         TextBox("value3"),
 
@@ -306,7 +422,9 @@ def calculator_page(state: State) -> Page:
     ])
 
 
-# Calculation function
+# =====================================
+# 11. CALCULATION FUNCTION
+# =====================================
 
 @route
 def calculate_result(
@@ -483,7 +601,9 @@ def calculate_result(
     return results_page(state)
 
 
-# Reulsts
+# =====================================
+# 12. RESULTS PAGE
+# =====================================
 
 @route
 def results_page(state: State) -> Page:
@@ -530,7 +650,9 @@ def results_page(state: State) -> Page:
     ])
 
 
-# Calculation history
+# =====================================
+# 13. CALCULATION HISTORY
+# =====================================
 
 @route
 def history_page(state: State) -> Page:
@@ -584,7 +706,9 @@ def history_page(state: State) -> Page:
     return Page(state, history_items)
 
 
-# Formulas
+# =====================================
+# 14. FORMULA LIBRARY
+# =====================================
 
 @route
 def formula_library(state: State) -> Page:
@@ -621,7 +745,9 @@ def formula_library(state: State) -> Page:
     return Page(state, formula_items)
 
 
-# ABout page
+# =====================================
+# 15. ABOUT PAGE
+# =====================================
 
 @route
 def about_page(state: State) -> Page:
@@ -654,7 +780,9 @@ def about_page(state: State) -> Page:
     ])
 
 
-# Website start
+# =====================================
+# 16. START WEBSITE
+# =====================================
 
 start_server(State(
 
